@@ -754,6 +754,7 @@ const QUIZ_DATA = {
     {
       number: 69,
       stem: "Cho đoạn CSS và HTML dưới đây: Cho các thông tin về phần tử HTML như sau:",
+      image: "img/69.png",
       statements: {
         a: "Phần tử không dùng kiểu chữ mặc định theo trình duyệt.",
         b: "Vùng (phần) viền có độ dày là 1px và kiểu viền là dotted.",
@@ -764,6 +765,7 @@ const QUIZ_DATA = {
     {
       number: 70,
       stem: "Cho đoạn CSS và HTML dưới đây:",
+      image: "img/70.png",
       statements: {
         a: "Tệp CSS chứa các bộ chọn (vùng chọn) lớp.",
         b: "Bộ chọn (vùng chọn).title được áp dụng cho thẻ p.",
@@ -809,7 +811,7 @@ const MCQ_ANSWERS = {
   32: "B",
   33: "B",
   34: "A",
-  35: "D",
+  35: "A",
   36: "B",
   37: "D",
   38: "B",
@@ -905,6 +907,12 @@ const TF_ANSWERS = {
   },
 };
 
+const isRandomPage =
+  document.body.dataset.pageMode === "random" ||
+  document.documentElement.dataset.pageMode === "random";
+const RANDOM_MCQ_COUNT = 24;
+const RANDOM_TF_COUNT = 4;
+
 const modeSelect = document.getElementById("modeSelect");
 const limitInput = document.getElementById("limitInput");
 const shuffleInput = document.getElementById("shuffleInput");
@@ -928,12 +936,23 @@ resetBtn.addEventListener("click", () => renderQuiz(true));
 quizContainer.addEventListener("change", updateProgress);
 
 function pickQuestions() {
-  const mode = modeSelect.value;
   const shouldShuffle = shuffleInput.checked;
-  const limit = Number(limitInput.value) || 999;
 
   const mcq = [...QUIZ_DATA.mcq].map((q) => ({ ...q, type: "mcq" }));
   const tf = [...QUIZ_DATA.tf].map((q) => ({ ...q, type: "tf" }));
+
+  if (isRandomPage) {
+    const selectedMcq = shuffleCopy(mcq).slice(0, RANDOM_MCQ_COUNT);
+    const selectedTf = shuffleCopy(tf).slice(0, RANDOM_TF_COUNT);
+    const orderedMcq = shouldShuffle ? shuffleCopy(selectedMcq) : selectedMcq;
+    const orderedTf = shouldShuffle ? shuffleCopy(selectedTf) : selectedTf;
+
+    // Always keep the 4 true/false questions at the end of the generated exam.
+    return [...orderedMcq, ...orderedTf];
+  }
+
+  const mode = modeSelect.value;
+  const limit = Number(limitInput.value) || 999;
 
   let pool = [];
   if (mode === "mcq") {
@@ -945,13 +964,19 @@ function pickQuestions() {
   }
 
   if (shouldShuffle) {
-    for (let i = pool.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
+    pool = shuffleCopy(pool);
   }
 
   return pool.slice(0, Math.min(limit, pool.length));
+}
+
+function shuffleCopy(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
 }
 
 function renderQuiz(keepMode = false) {
@@ -1017,6 +1042,15 @@ function renderTf(q) {
   node.querySelector(".question-title").textContent =
     "Chọn Đúng hoặc Sai cho từng ý";
   node.querySelector(".question-stem").textContent = q.stem;
+
+  if (q.image) {
+    const media = document.createElement("div");
+    media.className = "question-media";
+    media.innerHTML = `<img src="${q.image}" alt="Hình minh họa cho câu ${q.number}" />`;
+    node
+      .querySelector(".question-stem")
+      .insertAdjacentElement("afterend", media);
+  }
 
   const tfGrid = node.querySelector(".tf-grid");
   Object.entries(q.statements).forEach(([key, text]) => {
@@ -1127,8 +1161,14 @@ function submitQuiz() {
   });
 
   const percent = total ? ((correct / total) * 100).toFixed(1) : "0.0";
+  const score = formatScore(correct * 0.25);
+  const maxScore = formatScore(total * 0.25);
   summaryPanel.hidden = false;
-  summaryText.textContent = `Bạn làm đúng ${correct}/${total} ý (${percent}%). Mẹo: phần II tính điểm theo từng ý a,b,c,d để luyện chi tiết hơn.`;
+  if (isRandomPage) {
+    summaryText.textContent = `Bạn làm đúng ${correct}/${total} ý, đạt ${score}/${maxScore} điểm (${percent}%). Mỗi câu trắc nghiệm và mỗi ý Đúng/Sai đều tính 0.25 điểm.`;
+  } else {
+    summaryText.textContent = `Bạn làm đúng ${correct}/${total} ý, đạt ${score}/${maxScore} điểm (${percent}%). Mỗi câu đúng hoặc mỗi ý đúng đều tính 0.25 điểm.`;
+  }
   updateProgress();
 }
 
@@ -1178,6 +1218,13 @@ function countAnsweredSlots() {
   return done;
 }
 
+function formatScore(value) {
+  return value
+    .toFixed(2)
+    .replace(/\.00$/, "")
+    .replace(/(\.\d)0$/, "$1");
+}
+
 function escapeHtml(value) {
   return value
     .replaceAll("&", "&amp;")
@@ -1186,8 +1233,7 @@ function escapeHtml(value) {
 }
 
 function buildMcqExplanation(q, answer) {
-  const optionText = q.options?.[answer] || "";
-  return `Phương án ${answer} phù hợp nhất vì nội dung "${optionText}" bám sát yêu cầu của câu hỏi và đúng trọng tâm kiến thức.`;
+  return `Phương án ${answer} đúng vì ${MCQ_EXPLANATIONS[q.number] || "đáp án này khớp với khái niệm được kiểm tra trong câu hỏi."}`;
 }
 
 function buildTfExplanation(q, answerSet) {
@@ -1195,13 +1241,144 @@ function buildTfExplanation(q, answerSet) {
     .map(([key, statement]) => {
       const verdict = answerSet[key] === "D" ? "Đúng" : "Sai";
       const reason =
-        answerSet[key] === "D"
-          ? "Nhận định này phù hợp với nguyên tắc hoặc kiến thức chuẩn trong chủ đề của câu."
-          : "Nhận định này chứa thông tin chưa đúng hoặc trái với kiến thức chuẩn của chủ đề.";
+        TF_EXPLANATIONS[q.number]?.[key] ||
+        "Nhận định này phù hợp với khái niệm kỹ thuật đang được kiểm tra trong câu hỏi.";
 
       return `<li><strong>${key}) ${verdict}.</strong> ${escapeHtml(reason)} <span class="explain-statement">(${escapeHtml(statement)})</span></li>`;
     })
     .join("");
 }
+
+const MCQ_EXPLANATIONS = {
+  1: "CSS ngoài tách phần trình bày khỏi nội dung và cho phép tái sử dụng quy tắc định dạng trên nhiều trang.",
+  2: "Thẻ <link> trong phần <head> là cách chuẩn để nạp tệp CSS ngoài vào HTML.",
+  3: "Thuộc tính style cho phép khai báo CSS nội tuyến trực tiếp trên phần tử HTML.",
+  4: "CSS không làm tăng băng thông hiển thị; chức năng cốt lõi của nó là trình bày và tái sử dụng định dạng.",
+  5: "font-family và font-size điều khiển phông chữ và cỡ chữ.",
+  6: "text-decoration: none là cú pháp chuẩn để bỏ gạch chân của liên kết <a>.",
+  7: "font-style: italic dùng để chuyển văn bản sang kiểu nghiêng.",
+  8: "background-color: blue và border: 2px solid red cho nền xanh dương và viền đỏ 2px.",
+  9: "text-align: center căn giữa nội dung theo phương ngang trong khối chứa.",
+  10: "Bộ chọn h1, h2, h3 áp dụng đồng thời cho ba thẻ và khai báo font-style, color hợp lệ.",
+  11: "class .p-red gắn màu đỏ cho phần tử có class tương ứng; các lựa chọn còn lại dùng sai id/class/thuộc tính.",
+  12: "p:hover áp dụng khi di chuột qua p, và background-color mới là thuộc tính đổi nền.",
+  13: "p::first-letter chỉ định dạng ký tự đầu tiên của đoạn văn.",
+  14: "th, td tạo viền cho cả ô tiêu đề và ô dữ liệu.",
+  15: "border: 2px solid red là cú pháp rút gọn đúng cho viền.",
+  16: "padding là khoảng đệm bên trong từ nội dung đến đường viền.",
+  17: "Khai báo width=200 cho ảnh giữ nguyên tỉ lệ chiều cao và tự điều chỉnh.",
+  18: "Trong ngữ cảnh ôn tập, thứ tự ưu tiên nhấn mạnh là inline cao nhất; các khai báo còn lại thuộc nhóm CSS nội bộ/nội dung ngoài.",
+  19: "Khai báo xuất hiện sau trong cùng mức ưu tiên sẽ ghi đè khai báo trước, nên màu cuối là magenta.",
+  20: "Công cụ trực tuyến cho phép kéo-thả và dùng mẫu sẵn, không cần lập trình.",
+  21: "Phần mềm tạo web trực tuyến chạy trên trình duyệt và Internet nên truy cập và sửa được từ nhiều thiết bị.",
+  22: "Phần mềm ngoại tuyến cho phép thiết kế khi không có Internet.",
+  23: "Khi tạo web mới, thường bắt đầu từ trang trắng hoặc template có sẵn.",
+  24: "Preview dùng để kiểm tra giao diện và khả năng hiển thị trên nhiều thiết bị.",
+  25: "Publish có thể xuất bản với sub-domain miễn phí do nền tảng cung cấp.",
+  26: "Công cụ tạo web đơn giản không can thiệp trực tiếp vào mã nguồn server-side.",
+  27: "Header thường chứa logo, tên trang và có thể tùy chỉnh theo thiết kế.",
+  28: "Banner và logo là thành phần mang tính nhận diện của header, không phải nội dung body.",
+  29: "Form thu thập dữ liệu; siêu liên kết không phải thành phần cốt lõi của form liên hệ.",
+  30: "Nhúng nội dung bằng iframe/embed giúp tiết kiệm dung lượng lưu trữ và giữ nguyên nguồn nội dung.",
+  31: "Button liên kết hành động là thành phần phù hợp để đặt mua hoặc đi tới thao tác tiếp theo.",
+  32: "Thanh điều hướng chứa liên kết đặt ở vị trí chung như header giúp chuyển trang thuận tiện.",
+  33: "Logo và theme color là yếu tố nhận diện cần được đồng nhất giữa các trang.",
+  34: "Kích thước khung video có thể chỉnh để phù hợp bố cục tổng thể.",
+  35: "Một trang web cơ bản thường được mô tả bằng 4 thành phần: header, navigation, body, footer.",
+  36: "Header phù hợp để đặt banner hoặc logo.",
+  37: "Thanh điều hướng là yếu tố cần có trong header để người dùng di chuyển giữa các mục.",
+  38: "Giỏ hàng là thông tin cần thấy ngay ở header của site bán hàng.",
+  39: "Slider nội dung lớn không bắt buộc phải xuất hiện trong header chuyên nghiệp.",
+  40: "Navigation bar là thành phần điển hình của phần đầu trang.",
+  41: "Giao diện trực quan có biểu tượng kèm theo giúp header rõ ràng và dễ nhận diện.",
+  42: "Header có chức năng cung cấp liên kết đến các mục hoặc trang khác trong website.",
+  43: "Logo là thành phần làm tăng mức độ nhận diện thương hiệu.",
+  44: "Phần đầu trang trong cùng một website thường được giữ nhất quán giữa các trang.",
+  45: "Có thể dùng mẫu có sẵn của phần mềm thiết kế hoặc CMS để tạo header.",
+  46: "Bài viết trên web có thể kết hợp văn bản với hình ảnh và video minh họa.",
+  47: "Slider hiển thị nhiều hình ảnh trên cùng một khối theo cơ chế luân phiên.",
+  48: "Gallery là tập hợp hình ảnh được sắp xếp theo chủ đề.",
+  49: "Alt text hỗ trợ khả năng truy cập và mô tả nội dung ảnh khi ảnh không tải được.",
+  50: "Gallery nên tổ chức hình ảnh theo bố cục có trình tự rõ ràng.",
+  51: "Slider đơn giản tối thiểu cần 2 hình ảnh để có thể luân chuyển.",
+  52: "Kiểm tra linh kiện phần cứng là công việc thuộc bảo trì và sửa chữa máy tính.",
+  53: "Phát triển phần mềm diệt virus là công việc lập trình phần mềm, không phải nhiệm vụ chính của bảo trì máy tính.",
+  54: "Cung cấp đường truyền tốc độ cao là nhiệm vụ của hạ tầng mạng/viễn thông, không phải bảo trì máy tính.",
+  55: "Kỹ thuật viên CNTT trong tổ chức thường chịu trách nhiệm hỗ trợ hệ thống và thiết bị nội bộ, kể cả mạng nội bộ.",
+  56: "Người làm nghề bảo trì máy tính cần kiến thức về phần mềm để cài đặt, cấu hình và hỗ trợ hệ thống.",
+  57: "Phần cứng và hoạt động của máy tính gắn chặt với nhau nên không thể tách rời.",
+  58: "Lập kế hoạch sản xuất thiết bị đa năng không thuộc nhiệm vụ của kỹ thuật viên CNTT trong hỗ trợ vận hành.",
+  59: "Sửa đổi giao diện trang web thuộc công việc phát triển web, không phải bảo trì máy tính.",
+  60: "Ngân hàng có hệ thống giao dịch trực tuyến là môi trường sử dụng nhiều máy tính và thiết bị cần bảo trì.",
+};
+
+const TF_EXPLANATIONS = {
+  60: {
+    a: "Đúng vì lớp .title có tính đặc hiệu cao hơn bộ chọn thẻ h1 đối với thuộc tính font-family, nên phần tử hiển thị bằng Arial.",
+    b: "Sai vì bộ chọn định danh #main-heading có độ ưu tiên cao hơn bộ chọn lớp .title trong cơ chế cascade.",
+    c: "Sai vì màu cuối cùng không phải đỏ mà là xanh lá do thuộc tính color từ định danh ghi đè.",
+    d: "Đúng vì h1 là bộ chọn phần tử (tag selector) và có độ đặc hiệu thấp nhất trong ba khai báo.",
+  },
+  61: {
+    a: "Đúng vì list-style: none loại bỏ ký hiệu đầu dòng của danh sách.",
+    b: "Sai vì display: inline khiến các mục hiển thị theo hàng ngang, không phải hàng dọc.",
+    c: "Sai vì khi chưa hover, màu mặc định của liên kết không phải xanh lá; màu xanh chỉ xuất hiện khi rê chuột.",
+    d: "Đúng vì selector a:hover đổi màu chữ sang xanh lá khi người dùng rê chuột lên liên kết.",
+  },
+  62: {
+    a: "Đúng vì nền tảng trực tuyến thường lưu dự án tự động trên đám mây, giảm rủi ro mất dữ liệu.",
+    b: "Sai vì các nền tảng này vẫn cho phép dùng trang trắng hoặc mẫu có sẵn khi mở rộng nội dung.",
+    c: "Đúng vì dấu cộng trong khu vực quản lý trang thường dùng để thêm trang mới.",
+    d: "Sai vì không có giới hạn cứng chỉ 5 trang con miễn phí cho mọi phần mềm tạo web.",
+  },
+  63: {
+    a: "Đúng vì phần đầu trang cho phép chèn ảnh từ máy tính để làm logo hoặc nhận diện thương hiệu.",
+    b: "Sai vì tiêu đề web hoàn toàn có thể tùy chỉnh màu sắc và phông chữ.",
+    c: "Đúng vì phần thân trang có thể chứa văn bản, hình ảnh và nút bấm trong cùng một bố cục.",
+    d: "Đúng vì nhiều phần mềm hỗ trợ kéo-thả để thay đổi vị trí các khối nội dung trong thân trang.",
+  },
+  64: {
+    a: "Đúng vì mã nhúng giúp dùng lại video hoặc bản đồ mà không cần tải toàn bộ dữ liệu về máy chủ của mình.",
+    b: "Sai vì nhúng bản đồ hiện nay thường thực hiện bằng công cụ trực quan hoặc mã nhúng, không đòi hỏi JavaScript phức tạp.",
+    c: "Đúng vì khung bản đồ có thể điều chỉnh kích thước để phù hợp bố cục.",
+    d: "Sai vì nội dung nhúng có thể đặt ở nhiều vị trí, không bắt buộc phải nằm trong footer.",
+  },
+  65: {
+    a: "Đúng vì chế độ Preview cho phép kiểm tra giao diện trên màn hình khác nhau trước khi xuất bản.",
+    b: "Sai vì người thiết kế có thể quay lại không gian làm việc để sửa bố cục sau khi xem Preview.",
+    c: "Đúng vì Preview còn giúp kiểm tra hoạt động của nút bấm và siêu liên kết.",
+    d: "Đúng vì Publish là thao tác đưa website ra ngoài và chia sẻ qua URL cho người khác truy cập.",
+  },
+  66: {
+    a: "Sai vì các phần mềm tạo web thường cung cấp block hoặc mẫu sẵn để người dùng không phải tự dựng từ đầu.",
+    b: "Sai vì menu điều hướng là tập hợp liên kết, không phải hình ảnh chứa liên kết.",
+    c: "Đúng vì phần thân trang được chia thành các block tương ứng với các vùng nội dung.",
+    d: "Đúng vì các hình ảnh cùng chủ đề nên được gom thành gallery để trình bày có tổ chức.",
+  },
+  67: {
+    a: "Đúng vì thông tin web có thể trình bày bằng bài viết kết hợp hình ảnh và video.",
+    b: "Đúng vì hình ảnh hỗ trợ nhận diện và làm người dùng hiểu sản phẩm rõ hơn.",
+    c: "Sai vì hình ảnh vẫn rất quan trọng đối với website dịch vụ để tăng tính trực quan và tin cậy.",
+    d: "Đúng vì slider giúp người dùng khám phá sản phẩm mới mà không phải tìm sâu vào từng danh mục.",
+  },
+  68: {
+    a: "Đúng vì image carousel là thành phần có sẵn hoặc rất phổ biến trong các phần mềm thiết kế web.",
+    b: "Sai vì nhiều carousel có thể tự động chuyển ảnh, không bắt buộc người dùng phải bấm nút.",
+    c: "Đúng vì carousel gom các ảnh vào cùng một khối giao diện để hiển thị luân phiên.",
+    d: "Đúng vì carousel ở đầu trang thường tăng khả năng thu hút người xem tới các chương trình khuyến mãi.",
+  },
+  69: {
+    a: "Sai vì phần tử vẫn dùng kiểu chữ mặc định của trình duyệt do CSS không khai báo font.",
+    b: "Sai vì border trong đoạn CSS là solid chứ không phải dotted.",
+    c: "Đúng vì từ kích thước tổng thể 60px, trừ viền và padding thì phần nội dung còn 48px.",
+    d: "Đúng vì bộ chọn div cùng các thuộc tính background-color, border và padding chính là quy tắc được áp dụng.",
+  },
+  70: {
+    a: "Đúng vì bảng CSS có hai bộ chọn lớp là .title và .mark.",
+    b: "Sai vì .title áp dụng cho mọi phần tử mang class title, không riêng thẻ p.",
+    c: "Sai vì thuộc tính inline color: blue trên thẻ h1 có độ ưu tiên cao hơn color: red trong lớp.",
+    d: "Sai vì khi phần tử p mang cả mark và title thì màu cuối cùng là green từ .mark, không phải đỏ.",
+  },
+};
 
 renderQuiz();

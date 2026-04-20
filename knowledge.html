@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kiến Thức Ôn Tập - Quiz Ôn Tập THSP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+
+    <main class="app">
+      <header class="hero">
+        <p class="badge">Tài liệu ôn tập nhanh</p>
+        <h1>Kiến Thức Để Làm Đúng Bộ Quiz</h1>
+        <p class="subtitle">
+          Tổng hợp các ý cần nhớ từ bộ 60 câu trắc nghiệm và 11 câu Đúng/Sai:
+          CSS, HTML, bố cục website, form, media, embed, publish và mẹo làm bài.
+        </p>
+      </header>
+
+      <section class="panel controls">
+        <div class="actions">
+          <a href="index.html" class="btn btn-primary">Quay lại làm quiz</a>
+          <a href="#cheatsheet" class="btn">Xem bảng tổng hợp</a>
+          <a
+            href="ĐỀ CƯƠNG K12 THSP.pdf"
+            class="btn btn-ghost"
+            target="_blank"
+            rel="noopener"
+          >
+            Mở đề cương PDF
+          </a>
+        </div>
+      </section>
+
+      <section class="knowledge-grid">
+        <article class="panel knowledge-card">
+          <h3>1) Nền tảng CSS</h3>
+          <ul class="knowledge-list">
+            <li>Dùng CSS ngoài để tái sử dụng style trên nhiều trang.</li>
+            <li>Gắn CSS ngoài bằng thẻ link đặt trong head.</li>
+            <li>Inline CSS viết qua thuộc tính style trong thẻ HTML.</li>
+            <li>
+              Ưu tiên thường gặp: inline > style trong trang > file CSS ngoài.
+            </li>
+            <li>
+              Nếu ngang mức ưu tiên, khai báo phía sau sẽ đè lên phía trước.
+            </li>
+          </ul>
+        </article>
+
+        <article class="panel knowledge-card">
+          <h3>2) Thuộc tính CSS cần thuộc</h3>
+          <ul class="knowledge-list">
+            <li>font-family, font-size: đổi font và cỡ chữ.</li>
+            <li>font-style: italic để in nghiêng.</li>
+            <li>text-decoration: none để bỏ gạch chân liên kết a.</li>
+            <li>text-align: center để căn giữa văn bản.</li>
+            <li>background-color và border để đổi nền và viền.</li>
+            <li>
+              padding là cách nội dung tới viền; margin là cách ra bên ngoài.
+            </li>
+            <li>border: 2px solid red là cú pháp rút gọn đúng.</li>
+          </ul>
+        </article>
+
+        <article class="panel knowledge-card">
+          <h3>3) Bộ chọn và pseudo</h3>
+          <ul class="knowledge-list">
+            <li>h1, h2, h3 { ... } áp dụng cho nhiều thẻ cùng lúc.</li>
+            <li>.class áp dụng cho nhóm, #id áp dụng cho phần tử duy nhất.</li>
+            <li>p:hover { ... } áp dụng khi đưa chuột vào p.</li>
+            <li>p::first-letter { ... } định dạng chữ cái đầu đoạn văn.</li>
+            <li>th, td { border: ... } tạo viền cho ô bảng.</li>
+          </ul>
+        </article>
+
+        <article class="panel knowledge-card">
+          <h3>4) HTML media và nhúng</h3>
+          <ul class="knowledge-list">
+            <li>img width="200" đặt rộng 200px, cao tự căn để giữ tỷ lệ.</li>
+            <li>button dùng cho hành động, a dùng để điều hướng.</li>
+            <li>Có thể nhúng video, map bằng iframe/embed.</li>
+            <li>
+              Embed giúp giảm lưu trữ nội bộ vì nội dung lấy từ nền tảng gốc.
+            </li>
+          </ul>
+        </article>
+
+        <article class="panel knowledge-card">
+          <h3>5) Cấu trúc website</h3>
+          <ul class="knowledge-list">
+            <li>Bố cục phổ biến: Header, Navigation, Body, Footer.</li>
+            <li>Header thường có logo, tên trang, thanh điều hướng.</li>
+            <li>Navigation nên để ở vị trí dễ thấy để chuyển trang nhanh.</li>
+            <li>Body chứa nội dung chính: văn bản, ảnh, bảng, form...</li>
+            <li>Header nên nhất quán giữa các trang để tăng nhận diện.</li>
+          </ul>
+        </article>
+
+        <article class="panel knowledge-card">
+          <h3>6) Công cụ tạo web và publish</h3>
+          <ul class="knowledge-list">
+            <li>Công cụ trực tuyến: cần trình duyệt và Internet.</li>
+            <li>Công cụ ngoại tuyến: có thể thiết kế không cần mạng.</li>
+            <li>Thường có 2 cách bắt đầu: từ trang trắng hoặc template.</li>
+            <li>Preview để xem giao diện trên desktop/tablet/mobile.</li>
+            <li>Publish có thể đi kèm sub-domain miễn phí trên nền tảng.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section
+        class="panel knowledge-card"
+        id="cheatsheet"
+        style="margin-top: 18px"
+      >
+        <h3>Bảng tổng hợp nhanh</h3>
+        <div class="quiz-list">
+          <article class="panel question-card">
+            <div class="history-wrap">
+              <table class="cheat-table">
+                <thead>
+                  <tr>
+                    <th>Chủ đề</th>
+                    <th>Nhớ nhanh</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Gắn CSS ngoài</td>
+                    <td>link trong head.</td>
+                  </tr>
+                  <tr>
+                    <td>Bỏ gạch chân link</td>
+                    <td>a { text-decoration: none; }</td>
+                  </tr>
+                  <tr>
+                    <td>Căn giữa chữ</td>
+                    <td>text-align: center;</td>
+                  </tr>
+                  <tr>
+                    <td>In nghiêng</td>
+                    <td>font-style: italic;</td>
+                  </tr>
+                  <tr>
+                    <td>Viền rút gọn</td>
+                    <td>border: 2px solid red;</td>
+                  </tr>
+                  <tr>
+                    <td>Padding và Margin</td>
+                    <td>padding trong viền, margin ngoài viền.</td>
+                  </tr>
+                  <tr>
+                    <td>Hover</td>
+                    <td>p:hover { background-color: red; }</td>
+                  </tr>
+                  <tr>
+                    <td>First letter</td>
+                    <td>p::first-letter { color: red; font-size: 35px; }</td>
+                  </tr>
+                  <tr>
+                    <td>Ưu tiên CSS</td>
+                    <td>inline > style trong trang > file ngoài.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div class="panel knowledge-card tip-box">
+          <h3>Mẹo làm bài</h3>
+          <p>
+            Luôn tìm từ khóa trong đề: KHÔNG, CHÍNH, ƯU TIÊN, THƯỜNG, KHÔNG
+            PHẢI. Loại đáp án sai rõ ràng trước, sau đó so chi tiết kỹ thuật
+            giữa các đáp án còn lại.
+          </p>
+          <p>
+            Với câu hỏi cú pháp, ưu tiên đáp án viết đúng chuẩn CSS/HTML: đúng
+            tên thuộc tính, đúng dấu ;, đúng bộ chọn.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

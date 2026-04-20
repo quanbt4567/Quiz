@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quiz On Tap THSP</title>
+    <title>Quiz Ôn Tập THSP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -18,27 +18,27 @@
 
     <main class="app">
       <header class="hero">
-        <p class="badge">Tin hoc HKII 2025-2026</p>
-        <h1>Quiz On Tap THSP</h1>
+        <p class="badge">Tin học HKII 2025-2026</p>
+        <h1>Quiz Ôn Tập THSP</h1>
         <p class="subtitle">
-          On tap nhanh voi 60 cau trac nghiem va 11 cau Dung/Sai. Chon che do,
-          lam bai, xem ket qua va dap an chi tiet ngay tren trinh duyet.
+          Ôn tập nhanh với 60 câu trắc nghiệm và 11 câu Đúng/Sai. Chọn chế độ,
+          làm bài, xem kết quả và đáp án chi tiết ngay trên trình duyệt.
         </p>
       </header>
 
       <section class="panel controls">
         <div class="control-grid">
           <label>
-            Che do
+            Chế độ
             <select id="modeSelect">
-              <option value="all">Tat ca</option>
-              <option value="mcq">Phan I (Trac nghiem A/B/C/D)</option>
-              <option value="tf">Phan II (Dung/Sai)</option>
+              <option value="all">Tất cả</option>
+              <option value="mcq">Phần I (Trắc nghiệm A/B/C/D)</option>
+              <option value="tf">Phần II (Đúng/Sai)</option>
             </select>
           </label>
 
           <label>
-            So cau toi da
+            Số câu tối đa
             <input
               id="limitInput"
               type="number"
@@ -50,18 +50,20 @@
 
           <label class="checkbox-wrap">
             <input id="shuffleInput" type="checkbox" checked />
-            Tron cau hoi
+            Trộn câu hỏi
           </label>
         </div>
 
         <div class="actions">
-          <button id="startBtn" class="btn btn-primary">Tao de</button>
-          <button id="submitBtn" class="btn" disabled>Nop bai</button>
-          <button id="resetBtn" class="btn btn-ghost" disabled>Lam lai</button>
+          <a href="knowledge.html" class="btn btn-ghost">Kiến thức ôn tập</a>
+          <a href="random.html" class="btn btn-primary">Đề ngẫu nhiên 28 câu</a>
+          <button id="startBtn" class="btn btn-primary">Tạo đề</button>
+          <button id="submitBtn" class="btn" disabled>Nộp bài</button>
+          <button id="resetBtn" class="btn btn-ghost" disabled>Làm lại</button>
         </div>
 
         <div class="progress-wrap">
-          <div class="progress-label" id="progressLabel">Chua co de</div>
+          <div class="progress-label" id="progressLabel">Chưa có đề</div>
           <div class="progress-track">
             <div id="progressBar" class="progress-bar"></div>
           </div>
@@ -69,7 +71,7 @@
       </section>
 
       <section class="panel summary" id="summaryPanel" hidden>
-        <h2>Ket qua</h2>
+        <h2>Kết quả</h2>
         <p id="summaryText"></p>
       </section>
 

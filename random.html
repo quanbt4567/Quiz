@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi" data-page-mode="random">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đề Ngẫu Nhiên 28 Câu - Quiz Ôn Tập THSP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page-mode="random">
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+
+    <main class="app">
+      <header class="hero">
+        <p class="badge">Đề ngẫu nhiên cố định</p>
+        <h1>Random Quiz 28 Câu</h1>
+        <p class="subtitle">
+          Trang này luôn tạo 24 câu trắc nghiệm và 4 câu Đúng/Sai. Mỗi câu đúng
+          và mỗi ý đúng trong Đúng/Sai đều được tính 0.25 điểm, tổng tối đa 10
+          điểm.
+        </p>
+      </header>
+
+      <section class="panel controls">
+        <div class="control-grid">
+          <label hidden>
+            Chế độ
+            <select id="modeSelect">
+              <option value="all" selected>Tất cả</option>
+            </select>
+          </label>
+
+          <label hidden>
+            Số câu tối đa
+            <input id="limitInput" type="number" value="28" />
+          </label>
+
+          <label class="checkbox-wrap">
+            <input id="shuffleInput" type="checkbox" checked />
+            Trộn ngẫu nhiên đề
+          </label>
+        </div>
+
+        <div class="actions">
+          <a href="index.html" class="btn btn-ghost">Quay lại đề chính</a>
+          <button id="startBtn" class="btn btn-primary">
+            Tạo đề ngẫu nhiên
+          </button>
+          <button id="submitBtn" class="btn" disabled>Nộp bài</button>
+          <button id="resetBtn" class="btn btn-ghost" disabled>Làm lại</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label" id="progressLabel">Chưa có đề</div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel summary" id="summaryPanel" hidden>
+        <h2>Kết quả</h2>
+        <p id="summaryText"></p>
+      </section>
+
+      <section class="quiz-list" id="quizContainer"></section>
+    </main>
+
+    <template id="mcqTemplate">
+      <article class="panel question-card" data-type="mcq">
+        <div class="question-head">
+          <p class="question-order"></p>
+          <p class="question-origin"></p>
+        </div>
+        <h3 class="question-title"></h3>
+        <div class="options"></div>
+        <p class="feedback" hidden></p>
+      </article>
+    </template>
+
+    <template id="tfTemplate">
+      <article class="panel question-card" data-type="tf">
+        <div class="question-head">
+          <p class="question-order"></p>
+          <p class="question-origin"></p>
+        </div>
+        <h3 class="question-title"></h3>
+        <p class="question-stem"></p>
+        <div class="tf-grid"></div>
+        <p class="feedback" hidden></p>
+      </article>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
