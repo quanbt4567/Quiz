@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz On Tap THSP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+
+    <main class="app">
+      <header class="hero">
+        <p class="badge">Tin hoc HKII 2025-2026</p>
+        <h1>Quiz On Tap THSP</h1>
+        <p class="subtitle">
+          On tap nhanh voi 60 cau trac nghiem va 11 cau Dung/Sai. Chon che do,
+          lam bai, xem ket qua va dap an chi tiet ngay tren trinh duyet.
+        </p>
+      </header>
+
+      <section class="panel controls">
+        <div class="control-grid">
+          <label>
+            Che do
+            <select id="modeSelect">
+              <option value="all">Tat ca</option>
+              <option value="mcq">Phan I (Trac nghiem A/B/C/D)</option>
+              <option value="tf">Phan II (Dung/Sai)</option>
+            </select>
+          </label>
+
+          <label>
+            So cau toi da
+            <input
+              id="limitInput"
+              type="number"
+              min="1"
+              max="999"
+              value="999"
+            />
+          </label>
+
+          <label class="checkbox-wrap">
+            <input id="shuffleInput" type="checkbox" checked />
+            Tron cau hoi
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="startBtn" class="btn btn-primary">Tao de</button>
+          <button id="submitBtn" class="btn" disabled>Nop bai</button>
+          <button id="resetBtn" class="btn btn-ghost" disabled>Lam lai</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label" id="progressLabel">Chua co de</div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel summary" id="summaryPanel" hidden>
+        <h2>Ket qua</h2>
+        <p id="summaryText"></p>
+      </section>
+
+      <section class="quiz-list" id="quizContainer"></section>
+    </main>
+
+    <template id="mcqTemplate">
+      <article class="panel question-card" data-type="mcq">
+        <div class="question-head">
+          <p class="question-order"></p>
+          <p class="question-origin"></p>
+        </div>
+        <h3 class="question-title"></h3>
+        <div class="options"></div>
+        <p class="feedback" hidden></p>
+      </article>
+    </template>
+
+    <template id="tfTemplate">
+      <article class="panel question-card" data-type="tf">
+        <div class="question-head">
+          <p class="question-order"></p>
+          <p class="question-origin"></p>
+        </div>
+        <h3 class="question-title"></h3>
+        <p class="question-stem"></p>
+        <div class="tf-grid"></div>
+        <p class="feedback" hidden></p>
+      </article>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
