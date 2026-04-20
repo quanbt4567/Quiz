@@ -1046,7 +1046,11 @@ function renderTf(q) {
   if (q.image) {
     const media = document.createElement("div");
     media.className = "question-media";
-    media.innerHTML = `<img src="${q.image}" alt="Hình minh họa cho câu ${q.number}" />`;
+    const image = document.createElement("img");
+    image.src = q.image;
+    image.alt = `Hình minh họa cho câu ${q.number}`;
+    attachImageFallback(image, q.image);
+    media.appendChild(image);
     node
       .querySelector(".question-stem")
       .insertAdjacentElement("afterend", media);
@@ -1223,6 +1227,39 @@ function formatScore(value) {
     .toFixed(2)
     .replace(/\.00$/, "")
     .replace(/(\.\d)0$/, "$1");
+}
+
+function attachImageFallback(imageElement, relativePath) {
+  imageElement.addEventListener("error", () => {
+    if (imageElement.dataset.fallbackTried === "1") {
+      return;
+    }
+
+    const fallbackUrl = buildGithubRawUrl(relativePath);
+    if (!fallbackUrl) {
+      return;
+    }
+
+    imageElement.dataset.fallbackTried = "1";
+    imageElement.src = fallbackUrl;
+  });
+}
+
+function buildGithubRawUrl(relativePath) {
+  const host = window.location.hostname;
+  if (!host.endsWith(".github.io")) {
+    return null;
+  }
+
+  const owner = host.replace(".github.io", "");
+  const pathSegments = window.location.pathname.split("/").filter(Boolean);
+  const repo = pathSegments[0];
+  if (!owner || !repo) {
+    return null;
+  }
+
+  const cleanPath = relativePath.replace(/^\/+/, "");
+  return `https://raw.githubusercontent.com/${owner}/${repo}/main/${cleanPath}`;
 }
 
 function escapeHtml(value) {
